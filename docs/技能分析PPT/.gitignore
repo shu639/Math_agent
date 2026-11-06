@@ -1,0 +1,4 @@
+__pycache__/
+output/rendered/
+output/contact-sheet-*.png
+output/qa_report_*.json

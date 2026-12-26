@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-labelledby="title desc">
+  <title id="title">MathModelAgent · 数学建模多智能体平台</title>
+  <desc id="desc">生产计划例题的利润平面。横轴为两种产品的产量，纵轴为利润。当产量分别为 3 和 2 时，利润最高，为 19 万元。</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".35">
+      <stop stop-color="#101c28"/>
+      <stop offset="1" stop-color="#0b2631"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#168e93" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#168e93" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="plane" x1=".3" y1="1" x2=".65" y2="0">
+      <stop stop-color="#10303f" stop-opacity=".48"/>
+      <stop offset=".57" stop-color="#208686" stop-opacity=".54"/>
+      <stop offset="1" stop-color="#53cfb6" stop-opacity=".91"/>
+    </linearGradient>
+    <pattern id="paper" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1" fill="#9ccecf" opacity=".17"/>
+    </pattern>
+    <!-- The two grids use the same projection. On the upper plane z = 3x₁ + 5x₂. -->
+    <pattern id="grid" patternUnits="userSpaceOnUse" width=".25" height=".25"
+             patternTransform="matrix(68 -43.5 -68 -60.5 930 308)">
+      <path d="M0 .25V0H.25" fill="none" stroke="#b5ffec" stroke-width=".018" opacity=".84"/>
+    </pattern>
+    <pattern id="base" patternUnits="userSpaceOnUse" width=".5" height=".5"
+             patternTransform="matrix(68 -18 -68 -18 930 308)">
+      <path d="M0 .5V0H.5" fill="none" stroke="#8de5d9" stroke-width=".036" opacity=".65"/>
+    </pattern>
+    <path id="face" d="M930 308 726 126.5 998 56.5 1202 134Z"/>
+    <path id="floor" d="M930 308 726 254 998 218 1202 236Z"/>
+  </defs>
+  <rect width="1280" height="360" rx="18" fill="url(#bg)"/>
+  <ellipse cx="960" cy="170" rx="365" ry="230" fill="url(#light)"/>
+  <rect width="1280" height="360" rx="18" fill="url(#paper)"/>
+  <g transform="translate(62 84)" stroke="#6de0c5" stroke-width="3" stroke-linejoin="round" fill="#122833">
+    <path d="m0 19 12-23 13 18 14-18 12 23M12-4h27"/>
+    <circle cy="19" r="4" fill="#6de0c5"/>
+    <circle cx="12" cy="-4" r="4"/>
+    <circle cx="25" cy="14" r="4"/>
+    <circle cx="39" cy="-4" r="4" stroke="#ffb66e" fill="#ffb66e"/>
+    <circle cx="51" cy="19" r="4"/>
+  </g>
+  <g font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+    <text x="138" y="101" font-size="25" letter-spacing="4" fill="#98e5d5" font-weight="600">数学建模多智能体平台</text>
+    <text x="55" y="205" font-family="Georgia,'Times New Roman',serif" font-size="73" font-weight="bold" letter-spacing="-3" textLength="608" lengthAdjust="spacingAndGlyphs" fill="#f9f7ed">MathModel<tspan dx="5" font-style="italic" fill="#ffb46a">Agent</tspan></text>
+    <text x="62" y="274" font-size="27" letter-spacing="1" fill="#d2dfe2">学建模方法<tspan fill="#65cfbb">　/　</tspan>练竞赛真题<tspan fill="#65cfbb">　/　</tspan>写建模论文</text>
+  </g>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#87cdc4" stroke-width="1.5" opacity=".54">
+      <path d="M1241 226 930 308 669 239M1231 224l10 2-7 7M676 246l-7-7 11-2"/>
+      <path d="M930 307V34" stroke-dasharray="4 5"/>
+      <path d="m925 44 5-10 5 10"/>
+      <path d="M726 126.5V254M1202 134V236" stroke-dasharray="5 5"/>
+    </g>
+    <use href="#floor" fill="#177172" opacity=".43"/>
+    <use href="#floor" fill="url(#base)" stroke="#90cfbf" stroke-width="1.4"/>
+    <use href="#face" fill="url(#plane)"/>
+    <use href="#face" fill="url(#grid)" stroke="#8ae1d4" stroke-width="2.1"/>
+    <path d="M726 126.5 998 56.5 1202 134" stroke="#b3f6db" stroke-width="3.3"/>
+    <path d="M998 218V56.5" stroke="#ffc27e" stroke-dasharray="5 6" stroke-width="2.5"/>
+    <path d="M998 56.5 1035 36H1072" stroke="#ffc27e" stroke-width="1.7"/>
+    <g stroke="#a1eddd" fill="#113942" stroke-width="3">
+      <circle cx="930" cy="308" r="5"/>
+      <circle cx="726" cy="126.5" r="5"/>
+      <circle cx="1202" cy="134" r="5"/>
+    </g>
+    <circle cx="998" cy="218" r="4.5" fill="#ffc27e"/>
+    <circle cx="998" cy="56.5" r="18" fill="#ffa853" opacity=".27"/>
+    <circle cx="998" cy="56.5" r="9" stroke="#ffe8bb" stroke-width="3" fill="#ff9b41"/>
+  </g>
+  <g font-family="Georgia,'Times New Roman',serif" font-style="italic" font-size="25" fill="#bee6de">
+    <text x="902" y="44">z</text>
+    <text x="682" y="275">x₂</text>
+    <text x="1211" y="264">x₁</text>
+    <text x="1083" y="44" font-size="24" fill="#ffcc92">(3, 2, 19)</text>
+    <text x="987" y="321" fill="#a5d7d4">z = 3x₁ + 5x₂</text>
+  </g>
+</svg>

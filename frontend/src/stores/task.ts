@@ -18,7 +18,6 @@ interface WsEventData {
   summary?: string;
   desc?: string;
   output_length?: number;
-  images_count?: number;
   stdout?: string;
   passed?: boolean;
   rollback_target?: string;

@@ -80,4 +80,7 @@ backend/knowledge_base/**/*.raw.txt
 # 项目级工具目录（仅根目录，勿用裸 tools/——那会连带忽略 backend/app/tools/ 的新文件）
 /tools/
 
+# 便携版打包输出（上传至 GitHub Release，不入库）
+/dist-portable/
+
 !.env.production.example

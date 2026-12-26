@@ -1,5 +1,6 @@
 """FastAPI application entry point."""
 
+import os
 import traceback
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -13,7 +14,7 @@ load_dotenv(_env_path)
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from .api.router import api_router
 from .config import get_settings
@@ -108,8 +109,6 @@ def create_app() -> FastAPI:
 
     # CORS — 本地开发默认 + 生产经 CORS_ORIGINS 环境变量追加（逗号分隔）
     # 云部署示例: CORS_ORIGINS=https://math-model-agent.pages.dev,https://nb.sgweb.asia
-    import os
-
     _cors = ["http://localhost:5173", "http://localhost:5174", "http://localhost:3000"]
     _extra = [o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()]
     _cors.extend(o for o in _extra if o not in _cors)
@@ -148,8 +147,38 @@ def create_app() -> FastAPI:
         )
 
     app.include_router(api_router, prefix="/api")
+    _mount_frontend_dist(app)
 
     return app
+
+
+def _mount_frontend_dist(app: FastAPI) -> None:
+    """单进程便携模式：当 FRONTEND_DIST_DIR 指向预构建前端目录时，
+    由 FastAPI 直接托管静态资源与 SPA 路由回退（免 Node/nginx）。
+    """
+    raw = os.getenv("FRONTEND_DIST_DIR", "").strip()
+    if not raw:
+        return
+    dist_dir = Path(raw).resolve()
+    index_file = dist_dir / "index.html"
+    if not dist_dir.is_dir() or not index_file.is_file():
+        print(f"[WARNING] FRONTEND_DIST_DIR 无效或缺少 index.html: {raw}", flush=True)
+        return
+
+    @app.api_route("/{full_path:path}", methods=["GET", "HEAD"], include_in_schema=False)
+    async def serve_spa(full_path: str):
+        # 未知 /api/* 路径必须返回 404 JSON，不能吞成前端 HTML
+        if full_path == "api" or full_path.startswith("api/"):
+            return JSONResponse(status_code=404, content={"detail": "Not Found"})
+
+        if full_path:
+            candidate = (dist_dir / full_path).resolve()
+            if not candidate.is_relative_to(dist_dir):
+                return JSONResponse(status_code=404, content={"detail": "Not Found"})
+            if candidate.is_file():
+                return FileResponse(candidate)
+
+        return FileResponse(index_file, headers={"Cache-Control": "no-store"})
 
 
 app = create_app()

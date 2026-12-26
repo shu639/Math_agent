@@ -1,223 +1,168 @@
-# MathModelAgent — 数学建模多智能体学习与辅助平台
+# ![MathModelAgent · 数学建模多智能体平台](./docs/assets/readme/cover.svg)
 
-基于 FastAPI + LangGraph + Vue 3 的数学建模全流程平台，覆盖「学 → 练 → 做」完整闭环，学习过程中随时可以「问 AI」。7 位智能体各司其职，服务于建模手、编程手、论文手三人团队。
+<p align="center">
+  <a href="#快速开始"><strong>快速开始</strong></a>　·　
+  <a href="#方案模式">方案模式</a>　·　
+  <a href="#学习与训练">学习与训练</a>　·　
+  <a href="#竞赛知识库">竞赛知识库</a>　·　
+  <a href="#开发指南">开发指南</a>
+</p>
 
----
+**MathModelAgent** 是为数学建模竞赛团队设计的学习与解题平台。建模手、编程手和论文手可以按角色选课、做题。拿到赛题后，上传题目和数据，就能跟踪 7 个智能体的建模、求解和验证过程，导出图表与论文初稿。
 
-## 🚀 快速开始（三步装好）
+**无需 API Key** 即可阅读 [61 个学习单元](./backend/app/learning/unit_content.py)、练习 [183 道选择题](./backend/app/learning/quiz_data/)、检索 [157 条建模资料](./backend/knowledge_base/)。AI 答疑与方案生成需要配置模型。
 
-### 环境要求
+## 方案模式
 
-| 依赖 | 版本 | 说明 |
-|------|------|------|
-| Python | ≥ 3.11 | 后端 |
-| Node.js | ≥ 18 | 前端（CI 使用 Node 22） |
-| pnpm | ≥ 10 | 前端包管理器（`npm i -g pnpm` 或 `corepack enable`） |
-| Docker | 可选 | 仅沙箱硬隔离需要；`install --docker` 可构建沙箱镜像 |
+**每辆摆渡车限乘 20 人，A 站有 30 人，B 站有 40 人。怎样安排车辆和路线最省钱？**
 
-### 1. 克隆
+在「论文工作台 → 方案」中输入题目，附上站点距离和费用表。下图记录了这道景区调度题从求解转入**验证分析**的时刻。中间是两种求解方法，右侧可以查看执行进度和已生成的图表。
+
+![景区摆渡车调度方案，求解器建立车辆路径模型，检验员开始检查模型假设，右侧展示执行进度和图表](./docs/assets/readme/solution.jpg)
+
+### 七个智能体如何协作
+
+系统先识别题型、检索相关方法并制定计划，再按任务需要调用智能体。比如，一条路线即使成本很低，也可能违反载客量限制。检验发现问题时，流程可以带着原因回到建模环节重新求解。
+
+![典型方案流程，从分析题目、建立模型、预处理数据、编程求解到检验模型、导出结果和撰写论文，检验未通过时可返回建模](./docs/assets/readme/workflow.svg)
+
+- **讨论思路**时，在「对话」中追问一辆车停靠多个站点会怎样改变约束。智能体可以查方法卡、做符号计算或执行 Python 代码。
+- **整理成果**时，在「方案」中导出 Markdown 或 Word 论文，下载生成的 Excel、CSV 文件或 ZIP 结果包。论文也可以通过浏览器打印为 PDF。
+
+<details>
+<summary><strong>用一道无需附件的例题试跑方案模式</strong></summary>
+
+配置模型后，将下面的题目复制到「方案」。这道题来自学习工位，可以把求解结果和下一节的例题对照起来看。
+
+```text
+工厂每周有 9 小时机加工时间、8 小时装配时间。
+每件 A 需要机加工 1 小时、装配 2 小时，利润 3 万元。
+每件 B 需要机加工 3 小时、装配 1 小时，利润 5 万元。
+请建立线性规划模型，用 Python 求出利润最大的生产计划。
+画出可行域，标出最优解，并逐项核对工时约束。
+```
+
+</details>
+
+## 学习与训练
+
+### 看懂封面上的最优解
+
+封面的橙点来自「学习工位 → 建模手 → 线性规划与单纯形法」中的[生产计划例题](./backend/knowledge_base/methods/优化/linear_programming.yaml)。工厂每周只有 9 小时机加工时间、8 小时装配时间，两种产品各生产多少件最赚钱？
+
+**A 做 3 件，B 做 2 件，周利润为 19 万元。** 两道工序分别用去 3 + 3 × 2 = 9 小时和 2 × 3 + 2 = 8 小时。想知道为什么最优解落在这里，选中推导中的文字，点「问 AI」继续追问。
+
+![学习工位中的生产计划例题，展示决策变量、目标函数和约束，选中文字后出现问 AI 按钮](./docs/assets/readme/lesson.png)
+
+### 换一组约束，再做一次
+
+在「训练场」搜索 **图解法**。这道题仍然要最大化同一个利润函数，但工时限制变了。选项 A 满足所有约束，为什么还会判错？
+
+![训练场第 8 题，选项 A 的目标值为 27，选项 B 达到 36，答题后可查看解析或询问 AI](./docs/assets/readme/quiz.png)
+
+选项 A 只能得到 27，选项 B 能达到 36。答错的题会进入**错题本**，重做答对后自动移除。「成长档案」记录正确率、学习日历和勋章。
+
+<details>
+<summary><strong>按队内分工选课</strong> · 建模手 38 个单元，编程手 13 个单元，论文手 10 个单元</summary>
+
+| 角色 | 可以从哪些主题开始 | 配套练习 |
+| --- | --- | ---: |
+| 建模手 | 线性规划、时间序列、层次分析法、图论、微分方程 | 114 题 |
+| 编程手 | Pandas 数据清洗、SciPy 优化求解、Matplotlib 绘图 | 39 题 |
+| 论文手 | 摘要与结构、图表设计、模型评价、LaTeX 排版 | 30 题 |
+
+在「学习工位」右上角切换角色，沿技能树选择单元。学习记录和答题表现会影响掌握度与复习建议。详见[学习系统设计](./docs/learning-system.md)。
+
+</details>
+
+## 竞赛知识库
+
+在「知识库」搜索 **蔬菜**，可以同时找到 2023 年国赛 C 题和对应的论文拆解。先看题目要求预测什么、优化什么，再对照论文里的销量预测与定价方法。
+
+![知识库中的 2023 年国赛 C 题，展示蔬菜补货与定价的问题背景、四项求解目标和关联论文数量](./docs/assets/readme/knowledge.png)
+
+仓库内置 **157 条**资料，包含 [81 张方法卡](./backend/knowledge_base/methods/)、[41 道竞赛真题](./backend/knowledge_base/problems/)、[32 篇论文拆解](./backend/knowledge_base/papers/)和 [3 套框架模板](./backend/knowledge_base/templates/)。带有学习单元的卡片可以直接跳到对应课程。
+
+<details>
+<summary><strong>查看这道国赛题的一次运行记录</strong> · 2023 年 C 题「蔬菜类商品的自动定价与补货决策」</summary>
+
+团队在[这次演示](./docs/defense-demo.md)中上传了 11 个数据附件。任务在验证阶段返回建模环节，重新求解后生成了 4 张图、12 个 CSV 文件和论文初稿。
+
+可以先读[题目与评阅要点](./backend/scripts/testset/2023_C_vegetable_pricing.md)，再对照[论文拆解](./backend/knowledge_base/papers/国赛/2023C_vegetable_pricing.yaml)。仓库不含这次演示的原始附件，复现数值结果需要另行准备比赛数据。
+
+</details>
+
+## 快速开始
+
+### 方式一：Windows 绿色便携版（推荐，免装环境）
+
+前往 [Releases 页面](https://github.com/zhang66633/Math_agent/releases) 下载 `MathModelAgent-windows-x64-*.zip`，**完整解压**后双击 `Start.bat`，等待几秒后浏览器会自动打开平台。无需安装 Python、Node.js 或 pnpm，也不用执行终端命令。
+
+### 方式二：从源码运行
+
+准备 **Python 3.11+**、**Node.js 22** 和 **pnpm 10**。后两项与[持续集成环境](./.github/workflows/ci.yml)一致。未安装 pnpm 时，可运行 `npm install -g pnpm@10`。
 
 ```bash
 git clone https://github.com/zhang66633/Math_agent.git
 cd Math_agent
+python start.py install
+python start.py
 ```
 
-### 2. 一键安装
+打开 [http://localhost:5174](http://localhost:5174)。Windows 安装完成后也可双击 `start.bat`。如果系统使用 `python3` 命令，请将上面的 `python` 换成 `python3`。停止服务可运行 `python start.py stop`。
 
-```bat
-python start.py install     REM Windows / Linux / macOS 通用
-```
+| 第一次想体验什么 | 操作 |
+| --- | --- |
+| 不用 Key 试学 | 以访客身份打开[生产计划例题所在单元](http://localhost:5174/learn/modeler_lp_01)，再去[训练场](http://localhost:5174/practice)搜索「图解法」 |
+| AI 答疑或建模 | 在首页粘贴 DeepSeek 等服务商的 API Key，点击「激活 Key」，进入[对话](http://localhost:5174/chat)或[方案](http://localhost:5174/solution) |
+| 知识库语义检索 | 在 [API Keys](http://localhost:5174/apikeys) 单独添加支持向量接口的 Key，选择「向量（知识库）」。未配置时仍可使用关键词检索 |
 
-```bash
-python3 start.py install          # 可选 --docker 构建沙箱镜像并启用硬隔离
-```
+<details>
+<summary><strong>安装选项、数据存储与常见问题</strong></summary>
 
-脚本自动完成：环境检查 → 创建 `.venv` → 安装后端依赖 → 生成 `backend/.env`（随机 `JWT_SECRET`、端口 8002、沙箱默认 subprocess）→ 安装前端依赖。
+- **一键安装**会创建 `.venv`、安装前后端依赖，并在首次安装时根据 [环境配置示例](./backend/.env.example) 生成 `backend/.env`。后端接口文档位于 [http://127.0.0.1:8002/docs](http://127.0.0.1:8002/docs)。
+- **附件上传**支持 CSV、Excel、Parquet、PDF、DOCX 等格式，单文件上限 20 MB。支持的扩展名见[上传接口](./backend/app/api/files.py)。
+- **本地数据**保存在后端的 `backend/data/`，包括任务、对话、学习记录、上传文件和页面配置的 Key。访客共享默认数据空间。调用外部模型时，请注意发送给服务商的题目与数据内容。
+- **代码执行**默认使用子进程，仅用于可信输入。已安装 Docker 时，可用 `python start.py install --docker` 构建沙箱镜像。运行环境与反向代理配置见[部署指南](./docs/deploy-cloud.md)。
+- **向量索引**缺失时，后端启动会尝试在后台构建。配置好向量服务后，贡献者也可在「知识库 → 管理知识」中重建索引。
 
-### 3. 启动
+</details>
 
-```bat
-start.bat                  REM Windows 一键启动前后端（等价 python start.py）
-```
+<details>
+<summary><strong>手动安装与分开启动前后端</strong> · Linux / macOS</summary>
 
-```bash
-python3 start.py           # Linux / macOS；stop 用 python start.py stop
-```
-
-打开 **http://localhost:5174** → 首页「API Key」输入框粘贴你的 DeepSeek / OpenAI 兼容 Key 即可开始使用（Key 仅保存在本机 `backend/data`，不上传）。
-
-### 手动安装（可选）
+在仓库根目录打开两个终端。先启动后端，首次运行时复制环境配置，并将 `JWT_SECRET` 改为随机值。
 
 ```bash
 cd backend
-cp .env.example .env           # 可选；建议把 JWT_SECRET 改为随机值
-python -m venv .venv && .venv/bin/pip install -e ".[ocr,search]"   # ocr/search 为可选能力（扫描 PDF OCR、联网搜索），核心功能不含它们
-.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8002
+cp -n .env.example .env
+python3 -m venv .venv
+.venv/bin/python -m pip install -e ".[ocr,search,export]"
+.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8002
+```
 
-cd ../frontend
+在另一个终端启动前端。
+
+```bash
+cd frontend
 pnpm install
-pnpm dev                       # http://localhost:5174（/api 代理到 127.0.0.1:8002）
+pnpm dev
 ```
 
-### 常见问题
+`ocr`、`search` 和 `export` 是可选依赖，分别补充扫描版 PDF 识别、搜索和 Word 公式转换能力。具体依赖见 [pyproject.toml](./backend/pyproject.toml)。
 
-- **没配 API Key 能用吗**：能——学习中心与题库完全可用；AI 对话、方案生成、知识库向量化需要先配 Key（网页首页粘贴，或 `backend/.env` 填 `OPENAI_API_KEY`）。
-- **不登录能用吗**：能——访客模式免登录全功能可用，对话、任务、学习记录都持久化在本机（访客数据共享一个默认桶）；GitHub 登录仅限项目贡献者白名单（多端同步用）。
-- **数据存哪 / 会丢吗**：对话、任务、学习记录、Key 全部落盘在 `backend/data/`（SQLite / JSON）；聊天另存浏览器 localStorage 并自动同步到服务端，清缓存、换浏览器也不丢。
-- **沙箱是什么模式**：一键安装默认 subprocess（网络阻断 + 60s 超时 + 内存限制，适合个人与可信输入）；执行 `python start.py install --docker` 构建镜像后切换 Docker 硬隔离（`--network=none` 等），公开部署推荐此模式。
-- **向量索引要手动建吗**：不用——首次启动自动检测缺失并在后台重建。
-- **PDF OCR**：沙箱镜像已内置 tesseract 与 poppler；手动安装（主机模式）如需本地 OCR 请自行安装这两个系统依赖。
+</details>
 
----
+## 开发指南
 
-## 🧑‍🤝‍🧑 智能体团队
+前端使用 **Vue 3、TypeScript、Vite 和 Pinia**，后端使用 **FastAPI、LangGraph 和 LangChain**。对话通过 SSE 流式返回，方案任务通过 WebSocket 推送进度。单机开发可使用 SQLite、JSON 和内置的 fakeredis 回退机制。
 
-每个智能体都有名字、emoji 和教学风格，学生始终知道「哪位老师在教我」：
+| 想了解的功能 | 从这里读代码 |
+| --- | --- |
+| 方案如何决定下一步 | [工作流](./backend/app/core/workflow.py)包含分类、检索、规划、7 个[智能体节点](./backend/app/core/agent_registry.yaml)和响应格式化，共 11 个节点。[路由逻辑](./backend/app/core/router.py)处理计划与回退 |
+| 模型如何计算和写作 | [数学工具](./backend/app/tools/math_tools.py)使用 SymPy 和 CVXPY，[沙箱](./backend/app/sandbox/)执行 Python，[写作节点](./backend/app/core/agents/writing.py)按大纲分章生成、补写摘要并审校 |
+| 方法卡如何被检索 | [混合检索](./backend/app/knowledge/retriever.py)结合关键词、标签和向量，使用 RRF 融合与 MMR 重排 |
+| 如何添加课程与题目 | [学习单元](./backend/app/learning/unit_content.py)组织课程，[题库示例](./backend/app/learning/quiz_data/EXAMPLES.md)说明题目格式 |
+| 如何修改页面与交互 | [页面](./frontend/src/pages/) · [组件](./frontend/src/components/) · [状态管理](./frontend/src/stores/) · [API 调用](./frontend/src/apis/) |
 
-| | 智能体 | 职责 | 教学风格 |
-|---|--------|------|----------|
-| 🧭 | **导航员** | 诊断水平 · 规划路径 · 调度智能体 | "别急，先看看你在哪、要去哪" |
-| 🔍 | **分析师** | 问题拆解 · 题意分析 · 假设提炼 | "把大问题拆成小问题" |
-| 🧩 | **建模师** | 模型原理 · 方法选择 · 公式推导 | "数学就是把世界装进方程里" |
-| 💻 | **求解器** | 代码实现 · 算法调试 · 数据处理 | "公式漂亮没用，跑得通才算" |
-| 🔬 | **检验员** | 模型验证 · 灵敏度分析 · 找漏洞 | "好模型经得起拷问" |
-| ✍️ | **编辑** | 论文写作 · 图表制作 · 排版润色 | "你的模型很厉害，但得让人看得懂" |
-| 📊 | **管家** | 进度追踪 · 遗忘提醒 · 成就记录 | "你的每一点进步，我帮你记" |
-
-智能体不是冷冰冰的工具——选中文档文字可以随手「问AI」，智能体立刻解释；听不懂时它会推荐 B 站视频、GitHub 仓库、教材章节。
-
----
-
-## 🗺️ 功能导览
-
-### 论文工作台 — 实战解题
-
-| 模式 | 入口 | 说明 |
-|------|------|------|
-| 💬 自由问答 | `/chat` | SSE 流式对话，多轮上下文，工具调用 |
-| 📋 方案模式 | `/solution` | 多智能体流水线（分类→检索→计划→分析→建模→数据预处理→求解→验证→结果导出→论文写作），WebSocket 实时进度 |
-
-另有知识库管理（`/knowledge`）、API Key 管理（`/apikeys`）、设置（`/settings`）。
-
-### 学习中心 — 从入门到竞赛
-
-面向**建模手 · 编程手 · 论文手**三人团队的个性化学习系统：
-
-| 入口 | 路由 | 说明 |
-|------|------|------|
-| 🎯 学习工位 | `/learn` | 技能树导航 + 智能体对话式讲解 + 61 个真实学习单元 |
-| 🎯 学习单元 | `/learn/:unitId` | Markdown 文档（划词→问AI）+ 目录 + AI 助手 + 单元自测 |
-| ✏️ 训练场 | `/practice` | 183 道选择题题库 + 错题本 + AI 侧边答疑 |
-| 📈 成长档案 | `/progress` | 学习统计、热力图、成就勋章、待复习提醒 |
-
-#### 学习机制
-
-| 机制 | 说明 |
-|------|------|
-| 🕸️ 技能树 | 61 个学习单元按角色 × 类别组织，含前置依赖与相关卡片关联 |
-| 🧠 掌握度追踪 | 练习与学习表现动态升降，艾宾浩斯遗忘衰减（e^(−天数/20)）自动提醒复习 |
-| ✏️ 错题本 | 答错自动收录、重做正确自动移除，支持手动增删与「专练错题」 |
-
-#### 学习内容
-
-61 个真实 Markdown 学习单元：
-
-| 类别 | 单元数 | 示例 |
-|------|--------|------|
-| 优化 | 12 | 线性规划、整数规划、遗传算法、模拟退火 |
-| 预测 | 6 | 时间序列、回归分析、灰色预测、神经网络 |
-| 评价 | 7 | 层次分析法、模糊综合评价、TOPSIS、熵权法 |
-| 统计 | 4 | 假设检验、方差分析、相关分析、主成分分析 |
-| 图论 | 3 | 最短路径、网络流、最小生成树 |
-| 微分方程 | 2 | 常微分方程、偏微分方程建模 |
-| 综合（建模手） | 4 | 排队论、博弈论、元胞自动机、组合模型 |
-| 编程实践 | 13 | Python 科学计算、Pandas 数据处理、Matplotlib 可视化、scipy.optimize |
-| 论文写作 | 10 | 摘要撰写、论文结构、图表设计 |
-
-每个单元包含 Markdown 文档（公式、代码示例、应用场景）+ 单元自测 + 智能体互动讲解。
-
----
-
-## ⚙️ 核心能力
-
-- **代码执行沙箱**: Python 数据科学生态（numpy/pandas/matplotlib/sympy/cvxpy/scipy），图表自动内联显示；网络阻断 + 超时/内存限制；可选 Docker 硬隔离
-- **竞赛数据文件**: 真题附件（xlsx/csv）自动提取表结构并复制到本地，沙箱内 `pd.read_parquet()` 秒级加载
-- **文件上传**: CSV/Excel/TXT/PDF/DOCX 等上传后沙箱内直接读取（20MB、扩展名白名单）
-- **联网搜索**: DuckDuckGo 免费搜索，智能体可推荐 B站视频/GitHub仓库/教材资源
-- **澄清交互**: LLM 自主判断信息不足时弹出选项卡片，用户选择后继续
-- **知识库**: 86 张方法卡片 / 32 篇论文拆解 / 38 道竞赛真题 / 3 套框架模板（共 159 条目），多路召回（向量 + BM25 + 标签）→ RRF 融合 → MMR 重排 → 时间衰减
-- **交付物导出**: Markdown / Word / Excel / CSV / ZIP 打包下载；PDF 打印导出，图表内联
-- **选择题题库**: 183 题覆盖建模/编程/论文三角色，错题本 + AI 答疑
-- **用户认证**: GitHub OAuth（贡献者白名单）+ JWT（7天过期）+ 访客模式
-
----
-
-## 📁 项目结构
-
-```
-Math_agent/
-├── start.py                      # 统一入口：install / start / stop 三个子命令
-├── start.bat                     # Windows 转发器（纯 ASCII，逻辑都在 start.py）
-├── docker-compose.yml           # 统一编排：--profile dev 全栈 / 默认仅后端（云端）
-├── nginx.conf                   # 前端容器反向代理（/api 含 WS 升级；compose 已挂载）
-├── PLAN.md / RULES.md           # 现行开发权威文档
-│
-├── backend/                     # FastAPI + LangGraph 后端
-│   ├── app/
-│   │   ├── main.py              # 入口（启动时自动检测向量索引）
-│   │   ├── config.py            # 配置（各 agent 角色模型、沙箱参数）
-│   │   ├── api/                 # router(认证/健康/沙箱状态)、chat、tasks、files、ws、
-│   │   │                        # knowledge(search/crud/import)、learning(含 quiz)、
-│   │   │                        # profile、conversations、export、apikeys
-│   │   ├── core/                # LangGraph 流水线：11 节点（分类/检索/规划/分析/建模/
-│   │   │                        # 数据预处理/求解/验证/结果导出/论文写作/响应格式化）
-│   │   ├── knowledge/           # 混合检索（向量+BM25+标签 → RRF → MMR → 时间衰减）
-│   │   ├── sandbox/             # 代码沙箱（subprocess 网络阻断 / Docker 硬隔离双后端）
-│   │   ├── tools/               # KB/数学/交互/搜索/代码执行工具
-│   │   ├── learning/            # 学习系统：61 单元内容 + 路径生成 + 技能树 + 掌握度追踪 + 题库
-│   │   └── services/            # Redis PubSub（fakeredis 回退）+ 会话/成就/记忆等服务
-│   ├── knowledge_base/          # 知识数据（YAML 真源，入库 git）
-│   │   ├── methods/             # 方法卡片（86 张）
-│   │   ├── papers/              # 优秀论文拆解（32 篇）
-│   │   ├── problems/            # 竞赛真题（38 道，含附件信息）
-│   │   └── templates/           # 解题框架模板（3 套）
-│   ├── data/                    # 运行时数据（gitignore：SQLite/JSON/ChromaDB/上传文件）
-│   ├── scripts/                 # 工具脚本（真题导入/预计算/端到端测试等）
-│   └── tests/                   # 测试套件（pytest + ruff，CI 执行）
-│
-└── frontend/                    # Vue 3 + Vite + TailwindCSS
-    └── src/
-        ├── pages/               # index(首页/Key入口) / login / auth-callback /
-        │   │                    # chat / solution / knowledge / apikeys / settings /
-        │   │                    # learn / learn/[unitId] / practice / progress
-        ├── components/          # ChatArea / Bubble / ClarifyCard / ProgressTimeline /
-        │   │                    # GuidedCardSelection / LearningDoc / SkillGraph /
-        │   │                    # UnitQuizBlock / PaperToolbar / PaperViewer ...
-        ├── composables/         # useStreamChat（SSE 流式编排）/ useTypewriter
-        ├── stores/              # Pinia: chatSession / task / auth / learning / practice / profile
-        ├── apis/                # API 层: learningApi / chatApi / ...
-        ├── config/              # navItems（论文工作台 + 学习中心分组导航）
-        └── utils/               # markdown(marked+DOMPurify) / exportPaper(打印导出)
-```
-
----
-
-## 🛠️ 技术栈
-
-- **前端**: Vue 3 + Vite 6 + TypeScript + TailwindCSS + Pinia + reka-ui + marked/KaTeX/highlight.js + @tanstack/vue-virtual；图表由后端 matplotlib 生成图片、前端直接展示
-- **后端**: FastAPI + LangGraph + LangChain + uvicorn
-- **实时**: SSE（对话流式）+ WebSocket（任务进度，Redis PubSub / fakeredis 回退）
-- **知识库**: YAML 真源 + ChromaDB（本地持久化，可选 HTTP 模式）+ BM25 + RRF + MMR
-- **存储**: SQLite / JSON 本地持久化，无外部数据库依赖
-- **LLM**: DeepSeek（默认）/ 任意 OpenAI 兼容接口，按 agent 角色配置模型，写作与求解节点 384K max_tokens
-- **安全**: DOMPurify（XSS）+ 路径校验 + JWT 7天过期 + Key base_url SSRF 校验 + 沙箱隔离
-- **工程化**: CI（GitHub Actions）= 后端 ruff + pytest / 前端 vue-tsc + biome
-
----
-
-## 📝 备注
-
-- `backend/data/`（apikeys/sessions/learning.db/practice.db/chroma_db/uploads）含本地运行时数据，已被 `.gitignore` 排除。
-- `backend/knowledge_base/` 的 YAML 源文件在 git 中，clone 后启动即自动建索引。
-- 默认分支为 `main`。
-- 开发以 [PLAN.md](./PLAN.md) 与 [RULES.md](./RULES.md) 为准；其余文档在 `docs/` 分级存放（现行 + 历史归档），索引见 [docs/README.md](./docs/README.md)；早期架构蓝图 [docs/archive/ARCHITECTURE.md](./docs/archive/ARCHITECTURE.md) 已归档（勿作开发依据）。
+[文档索引](./docs/README.md) · [智能体与技能](./docs/agent-skills.md) · [开发计划](./PLAN.md) · [协作规则](./RULES.md) · [提交反馈](https://github.com/zhang66633/Math_agent/issues)

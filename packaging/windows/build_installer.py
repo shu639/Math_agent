@@ -6,14 +6,13 @@ import re
 import shutil
 import subprocess
 import tempfile
-import tomllib
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parent
 ROOT = SRC.parents[1]
 OUT = ROOT / "dist-portable"
 PROJECT = ROOT / "backend/pyproject.toml"
-VERSION = tomllib.loads(PROJECT.read_text(encoding="utf-8"))["project"]["version"]
+VERSION = "0.1.1"  # Windows 安装包独立发布，后端版本保持不变。
 
 
 def stage_runtime(stage: Path):

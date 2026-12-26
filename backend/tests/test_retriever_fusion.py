@@ -256,11 +256,14 @@ def test_mmr_skips_query_embedding_without_doc_embeddings(monkeypatch):
 
     calls = {"n": 0}
 
-    def _counting_embed(query, ttl=300.0):
+    def _counting_embed(self, query, ttl=300.0):
         calls["n"] += 1
         return None
 
-    monkeypatch.setattr(r, "_embed_query", _counting_embed)
+    # 补丁打在类上而非实例上：_bare_retriever 绕过了 Pydantic __init__，
+    # teardown 时 monkeypatch.delattr(r, "_embed_query") 会触发 BaseModel.__delattr__
+    # 读取未初始化的 __pydantic_extra__ 报错。
+    monkeypatch.setattr(HybridRetriever, "_embed_query", _counting_embed)
     r._mmr_rerank(
         "查询",
         [(_doc("a", "线性规划"), 0.9), (_doc("b", "整数规划"), 0.8)],

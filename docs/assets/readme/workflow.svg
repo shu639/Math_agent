@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="246" viewBox="0 0 1280 246" role="img" aria-labelledby="title desc">
+  <title id="title">方案模式的一条典型执行路径</title>
+  <desc id="desc">分析题目、建立模型、按需预处理数据、编程求解、检验模型、导出结果、撰写论文。检验未通过时可以带着原因回到建模步骤。</desc>
+  <defs>
+    <g id="link" stroke="#74b6b5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M-38 0H38m-9-7 9 7-9 7"/>
+    </g>
+    <circle id="node" r="37" stroke="currentColor" stroke-opacity=".42" stroke-width="1.8" fill="currentColor" fill-opacity=".07"/>
+  </defs>
+  <rect width="1280" height="246" rx="18" fill="#102531"/>
+  <g transform="translate(0 67)">
+    <use href="#link" x="190"/>
+    <use href="#link" x="370"/>
+    <use href="#link" x="550"/>
+    <use href="#link" x="730"/>
+    <use href="#link" x="910"/>
+    <use href="#link" x="1090"/>
+    <g stroke="currentColor" color="#86e2d2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none">
+      <g transform="translate(100)">
+        <use href="#node"/>
+        <circle cx="-4" cy="-4" r="13.5"/>
+        <path d="m6 6 12 12M-9-7H1M-9-1h6"/>
+      </g>
+      <g transform="translate(280)">
+        <use href="#node"/>
+        <path d="M-17-10 0-19l17 9v20L0 19l-17-9ZM-17-10 0 0l17-10M0 0v19"/>
+      </g>
+      <g transform="translate(460)">
+        <use href="#node"/>
+        <ellipse cy="-12" rx="15" ry="6"/>
+        <path d="M-15-12v24c0 8 30 8 30 0v-24M-15 0c0 8 30 8 30 0"/>
+      </g>
+      <g transform="translate(640)">
+        <use href="#node"/>
+        <path d="m-11-10-10 10 10 10M11-10 21 0 11 10M5-16l-10 32"/>
+      </g>
+      <g transform="translate(820)" color="#ffb76e">
+        <use href="#node"/>
+        <path d="M0-20c6 5 12 7 16 7v12q0 14-16 21-16-7-16-21v-12q8 0 16-7ZM-7 0l5 5L8-5"/>
+      </g>
+      <g transform="translate(1000)">
+        <use href="#node"/>
+        <path d="M0-18V6m-9-8 9 9 9-9M-17 6v10h34V6"/>
+      </g>
+      <g transform="translate(1180)">
+        <use href="#node"/>
+        <path d="M-14-19H4l10 10v28h-28ZM4-19v10h10M-7-1H7M-7 6H4"/>
+      </g>
+    </g>
+  </g>
+  <g text-anchor="middle" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif" font-size="26" font-weight="600" fill="#faf6ed">
+    <text x="100" y="148">分析题目</text>
+    <text x="280" y="148">建立模型</text>
+    <text x="460" y="148">预处理数据</text>
+    <text x="640" y="148">编程求解</text>
+    <text x="820" y="148" fill="#ffbd7c">检验模型</text>
+    <text x="1000" y="148">导出结果</text>
+    <text x="1180" y="148">撰写论文</text>
+    <text x="550" y="213" fill="#ffbd7c" font-size="22" font-weight="400">检验未通过时，可返回建模</text>
+  </g>
+  <path d="M820 168v22q0 15-15 15H706m-312 0h-99q-15 0-15-15v-22m-7 10 7-10 7 10"
+        stroke="#ffb76e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

@@ -6,7 +6,12 @@
  * 安全护栏，白名单（/auth/*）与防重入标志都必须锁死。
  */
 
-import { AxiosError, AxiosHeaders } from "axios";
+import {
+  AxiosError,
+  AxiosHeaders,
+  type AxiosResponse,
+  type InternalAxiosRequestConfig,
+} from "axios";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /** 构造带指定状态码的 AxiosError（与真实响应错误同构） */
@@ -27,13 +32,21 @@ function makeError(status: number, url: string): AxiosError {
 
 /** 记录最近一次请求配置的 adapter 工厂 */
 function capturingAdapter(status: number | null) {
-  return vi.fn(async (config: Record<string, unknown>) => {
-    (globalThis as Record<string, unknown>).__lastConfig = config;
-    if (status === null) {
-      return { data: { ok: true }, status: 200, config, headers: {} };
-    }
-    throw makeError(status, String(config.url ?? ""));
-  });
+  return vi.fn(
+    async (config: InternalAxiosRequestConfig): Promise<AxiosResponse> => {
+      (globalThis as Record<string, unknown>).__lastConfig = config;
+      if (status === null) {
+        return {
+          data: { ok: true },
+          status: 200,
+          statusText: "OK",
+          config,
+          headers: new AxiosHeaders(),
+        };
+      }
+      throw makeError(status, String(config.url ?? ""));
+    },
+  );
 }
 
 async function freshRequest() {

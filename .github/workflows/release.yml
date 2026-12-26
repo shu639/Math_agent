@@ -1,0 +1,95 @@
+name: Release Portable
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag（例如 v0.1.0，须不存在或会更新该 Release 的附件）"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  windows-portable:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Determine version tag
+        id: meta
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            "${{ inputs.tag }}".Trim()
+          } else {
+            "${{ github.ref_name }}"
+          }
+          if (-not $tag) { throw "Release tag cannot be empty" }
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Building portable release for tag: $tag"
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.6.3
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build Windows portable zip
+        env:
+          PYTHONUTF8: "1"
+          PYTHONIOENCODING: "utf-8"
+        run: python packaging/portable/build_portable.py --version "${{ steps.meta.outputs.tag }}"
+
+      - name: Upload to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "MathModelAgent ${{ steps.meta.outputs.tag }}"
+          generate_release_notes: true
+          files: |
+            dist-portable/MathModelAgent-windows-x64-*.zip
+            dist-portable/MathModelAgent-windows-x64-*.zip.sha256
+          body: |
+            ## Windows 绿色便携版（免安装、双击即用）
+
+            已内置 Python 3.11 运行环境、全部后端依赖与预构建前端页面，**无需安装 Python / Node.js / pnpm，无需在终端敲任何命令**。
+
+            ### 使用步骤
+            1. 在下方 **Assets** 中下载 `MathModelAgent-windows-x64-${{ steps.meta.outputs.tag }}.zip`。
+            2. **完整解压**压缩包到一个普通文件夹（推荐无空格路径，如 `D:\MathModelAgent`；**切勿直接在压缩包预览窗口里双击运行**）。
+            3. 双击解压目录里的 `Start.bat`。
+            4. 等待几秒后浏览器会自动打开 `http://127.0.0.1:8002`（若 8002 被占用会自动顺延到其他空闲端口，以控制台显示为准）。
+            5. 使用期间请保持黑色控制台窗口打开；关闭窗口或按 `Ctrl+C` 即可停止服务。
+
+            ### 首次使用说明
+            - **免 API Key 体验**：打开即可浏览 61 个学习单元、练习 183 道选择题、检索 157 条建模资料。
+            - **启用 AI 答疑与方案生成**：在首页粘贴 DeepSeek / OpenAI 兼容 API Key 并点击「激活 Key」即可（或手动编辑 `backend\.env`）。
+            - **数据保存位置**：所有任务、对话、学习记录、上传附件及 Key 均仅保存在本机 `backend\data\`；升级新版本时复制旧目录的 `backend\data\` 与 `backend\.env` 即可保留记录。
+
+            ### 常见问题
+            - **浏览器未自动打开**：手动复制控制台显示的 `http://127.0.0.1:xxxx` 地址到浏览器打开。
+            - **杀毒软件提示**：内置官方 Python 嵌入版运行时，首次解压可能触发常规提醒，允许运行即可。
+            - **报缺少 VCRUNTIME DLL**：极少数精简版 Windows 需安装 Microsoft Visual C++ Redistributable (x64)。
+            - **校验下载完整性**：可对比同目录 `.sha256` 文件（PowerShell 运行 `Get-FileHash <zip文件> -Algorithm SHA256`）。
+            - **安全提示**：便携版默认使用本机子进程执行建模代码（`SANDBOX_BACKEND=subprocess`），仅建议运行可信题目与代码。
+
+            > 如需从源码自行安装运行，请参阅仓库 [README](https://github.com/zhang66633/Math_agent#快速开始)。

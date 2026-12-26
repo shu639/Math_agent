@@ -46,3 +46,9 @@ Get-FileHash dist-portable/MathModelAgent-Setup-0.1.0-x64.exe -Algorithm SHA256
 ```powershell
 & "$env:LOCALAPPDATA\MathModelAgent\python\python.exe" -I -X utf8 packaging/windows/smoke_test.py
 ```
+
+## 在 GitHub 发布
+
+仓库维护者可以在 Actions 中手动运行 **Windows Desktop Installer**。工作流会构建完整安装包，在 Windows 执行静默安装和启动测试，并将通过验证的安装包与校验文件上传到 `desktop-v<版本号>` 草稿。已有同版本草稿中的同名附件会被替换。已发布的版本不会被覆盖。
+
+请在 Releases 核对版本、说明和附件后手动发布。此流程不改变原作者的便携版 ZIP 工作流。合并代码不会自动复制其他仓库的 Release。

@@ -1,0 +1,123 @@
+name: Windows Desktop Installer
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-desktop-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    timeout-minutes: 25
+    steps:
+      - name: Install Git, Python and NSIS with amd64 Unicode support
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates python3 nsis
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.6.3
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: false
+      - name: Build the same-origin frontend
+        working-directory: frontend
+        env:
+          VITE_API_BASE_URL: /api
+          VITE_WS_URL: ""
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+      - name: Package the installer
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          python3 packaging/windows/build_installer.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: dist-portable/MathModelAgent-Setup-*-x64.exe*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  verify:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-installer
+          path: dist-portable
+      - name: Install and test the local server and desktop launcher
+        shell: pwsh
+        run: |
+          $installer = Get-Item dist-portable/*.exe
+          $digest = (Get-FileHash $installer.FullName -Algorithm SHA256).Hash
+          if ($digest -ne ((Get-Content "$($installer.FullName).sha256") -split ' ')[0]) { throw 'Checksum mismatch' }
+          $app = Join-Path $env:RUNNER_TEMP '建模 测试\MathModelAgent'
+          # NSIS takes the unquoted remainder of the command line as /D.
+          $result = Start-Process $installer.FullName -ArgumentList "/S /D=$app" -PassThru -Wait
+          if ($result.ExitCode) { throw "Install failed ($($result.ExitCode))" }
+          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\MathModelAgent'
+          if ((Get-ItemPropertyValue $key InstallLocation) -ne $app) { throw 'Incorrect install location' }
+          $link = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'MathModelAgent.lnk'
+          if (!(Test-Path $link)) { throw 'Desktop shortcut missing' }
+          # Explorer preserves Unicode paths even when the system code page cannot represent them.
+          $folder = (New-Object -ComObject Shell.Application).NameSpace((Split-Path $link))
+          $shortcut = $folder.ParseName((Split-Path $link -Leaf)).GetLink
+          if ($shortcut.Path -ne "$app\python\pythonw.exe") { throw 'Incorrect shortcut target' }
+          if ($shortcut.Arguments -ne ('-I -X utf8 "{0}\desktop.py"' -f $app)) { throw 'Incorrect shortcut arguments' }
+          & "$app\python\python.exe" -I -X utf8 packaging/windows/smoke_test.py
+          if ($LASTEXITCODE) { throw 'Launcher smoke test failed' }
+          $configHash = (Get-FileHash "$app\backend\.env").Hash
+          $result = Start-Process "$app\Uninstall.exe" -ArgumentList /S -PassThru -Wait
+          if ($result.ExitCode) { throw "Uninstall failed ($($result.ExitCode))" }
+          if ((Test-Path $link) -or (Test-Path $key) -or (Test-Path "$app\python")) { throw 'Incomplete uninstall' }
+          if ((Get-FileHash "$app\backend\.env").Hash -ne $configHash) { throw 'User settings changed' }
+
+  draft:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-installer
+      - name: Attach verified installer to a draft for maintainer review
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          sha256sum -c *.exe.sha256
+          files=(MathModelAgent-Setup-*-x64.exe)
+          [[ ${#files[@]} == 1 && ${files[0]} =~ ^MathModelAgent-Setup-([0-9]+\.[0-9]+\.[0-9]+)-x64\.exe$ ]]
+          version="${BASH_REMATCH[1]}"
+          tag="desktop-v$version"
+          if gh release view "$tag" --json isDraft --jq .isDraft >draft-state; then
+            grep -qx true draft-state || { echo "Release $tag already published"; exit 1; }
+            gh release edit "$tag" --target "$GITHUB_SHA"
+          else
+            gh release create "$tag" --draft --target "$GITHUB_SHA" \
+              --title "MathModelAgent $version · Windows 桌面安装版" \
+              --notes "下载 .exe 安装后，双击桌面 MathModelAgent 图标即可在本机浏览器使用。"
+          fi
+          gh release upload "$tag" "${files[0]}" "${files[0]}.sha256" --clobber

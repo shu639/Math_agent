@@ -78,8 +78,11 @@ jobs:
           if ((Get-ItemPropertyValue $key InstallLocation) -ne $app) { throw 'Incorrect install location' }
           $link = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'MathModelAgent.lnk'
           if (!(Test-Path $link)) { throw 'Desktop shortcut missing' }
-          $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($link)
-          if ($shortcut.TargetPath -ne "$app\python\pythonw.exe") { throw 'Incorrect shortcut target' }
+          # Explorer preserves Unicode paths even when the system code page cannot represent them.
+          $folder = (New-Object -ComObject Shell.Application).NameSpace((Split-Path $link))
+          $shortcut = $folder.ParseName((Split-Path $link -Leaf)).GetLink
+          if ($shortcut.Path -ne "$app\python\pythonw.exe") { throw 'Incorrect shortcut target' }
+          if ($shortcut.Arguments -ne ('-I -X utf8 "{0}\desktop.py"' -f $app)) { throw 'Incorrect shortcut arguments' }
           & "$app\python\python.exe" -I -X utf8 packaging/windows/smoke_test.py
           if ($LASTEXITCODE) { throw 'Launcher smoke test failed' }
           $configHash = (Get-FileHash "$app\backend\.env").Hash

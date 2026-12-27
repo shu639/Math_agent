@@ -57,11 +57,11 @@
       </div>
     </nav>
 
-    <!-- 聊天记录(跨模式汇总,固定位置,空时占位保持布局稳定) -->
+    <!-- 方案记录(固定位置,空时占位保持布局稳定) -->
     <div v-if="!collapsed" class="border-t py-2 shrink-0 max-h-40 overflow-y-auto min-h-0">
-      <p class="px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground/60">AI 聊天记录</p>
+      <p class="px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground/60">方案记录</p>
       <p v-if="sessionList.length === 0" class="px-2.5 py-2 text-[11px] text-muted-foreground/50">
-        暂无聊天记录
+        暂无方案记录
       </p>
       <TransitionGroup name="session-list">
         <div
@@ -324,8 +324,9 @@ interface SessionRow {
 }
 
 const sessionList = computed<SessionRow[]>(() => {
-  return chatSession.getSessions("solution").value
-    .map((session): SessionRow => ({ session, mode: "solution" }))
+  return chatSession
+    .getSessions("solution")
+    .value.map((session): SessionRow => ({ session, mode: "solution" }))
     .sort(
       (a, b) =>
         new Date(b.session.updatedAt).getTime() -

@@ -16,7 +16,7 @@ class CreateTaskRequest(BaseModel):
     """创建建模任务请求。"""
 
     problem: str
-    mode: Literal["teach", "execute"] = "execute"
+    mode: Literal["execute"] = "execute"
     # 附件引用（已上传到 /files/upload 的文件），内容会被提取进问题上下文
     files: list[ChatFileRef] = []
 

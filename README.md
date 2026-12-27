@@ -1,3 +1,12 @@
+# MathModelAgent 论文版
+
+本分支只有 **论文工作台（方案模式）** 和 **知识库**。打开首页即可提交题目和附件。使用模型前请在侧栏 API Keys 设置凭证。内置知识库支持无密钥浏览与关键词检索，向量检索需要单独配置向量模型。
+
+Windows x64 用户请查看[安装与使用说明](packaging/windows/README.md)。开发者在 `backend` 下运行 `python -m pytest -q tests/test_paper_edition.py` 可复现合成 CSV 任务及旧接口关闭检查，测试中模拟了模型调用。
+
+<details>
+<summary>原完整版项目文档（含本分支已停用的功能）</summary>
+
 # ![MathModelAgent · 数学建模多智能体平台](./docs/assets/readme/cover.svg)
 
 <p align="center">
@@ -166,3 +175,5 @@ pnpm dev
 | 如何修改页面与交互 | [页面](./frontend/src/pages/) · [组件](./frontend/src/components/) · [状态管理](./frontend/src/stores/) · [API 调用](./frontend/src/apis/) |
 
 [文档索引](./docs/README.md) · [智能体与技能](./docs/agent-skills.md) · [开发计划](./PLAN.md) · [协作规则](./RULES.md) · [提交反馈](https://github.com/zhang66633/Math_agent/issues)
+
+</details>

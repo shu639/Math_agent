@@ -10,7 +10,7 @@
   >
     <!-- 头部：Logo 行，右上角收起按钮（article_agent 几何：24px 图标 + 折叠态居中接管，位置零跳动） -->
     <div v-if="!collapsed" class="flex h-14 items-center justify-between border-b pl-3 pr-2 shrink-0">
-      <button class="flex items-center gap-2.5 min-w-0" title="回到首页" @click="navigate('/')">
+      <button class="flex items-center gap-2.5 min-w-0" title="回到论文工作台" @click="navigate('/solution')">
         <div class="flex h-6 w-6 items-center justify-center border border-border rounded-sm shrink-0">
           <span class="font-display text-sm font-medium leading-none">M</span>
         </div>
@@ -37,13 +37,8 @@
       </div>
     </button>
 
-    <!-- 展开态: 完整导航(主区域,可滚动,学习入口优先) -->
+    <!-- 展开态: 完整导航(主区域,可滚动) -->
     <nav v-if="!collapsed" class="flex-1 overflow-y-auto py-3 min-h-0">
-      <button :class="[NAV_ITEM, isNavActive('/') ? 'text-foreground font-medium' : 'text-muted-foreground hover:text-foreground hover:bg-accent/30']" @click="navigate('/')">
-        <span v-if="isNavActive('/')" class="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-0.5 bg-primary" />
-        <Home class="h-4 w-4 shrink-0" />
-        <span :class="isNavActive('/') ? 'font-display font-medium' : ''">首页</span>
-      </button>
       <div v-for="group in visibleGroups" :key="group.label" class="mt-1">
         <!-- 静态小节标签(图标+汉字;两个组头常亮高亮,不随页面切换) -->
         <p class="relative flex items-center gap-2 w-full px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-foreground font-medium">
@@ -94,7 +89,7 @@
           </template>
           <template v-else>
             <span class="shrink-0 rounded bg-muted px-1 py-px font-mono text-[9px] text-muted-foreground/80">
-              {{ modeBadge[s.mode] }}
+              方案
             </span>
             <span class="truncate flex-1 text-xs">{{ s.session.title }}</span>
           </template>
@@ -135,14 +130,6 @@
     <!-- 折叠态: 仅图标。分组标题行用 invisible 占位（article_agent 同款），
          保证每个图标与展开态同项垂直位置完全一致 -->
     <nav v-else class="flex-1 overflow-y-auto py-3 min-h-0 flex flex-col px-2.5">
-      <button
-        class="flex h-9 items-center rounded-md transition-colors shrink-0"
-        :class="isNavActive('/') ? 'text-primary bg-primary/10' : 'text-muted-foreground hover:text-foreground hover:bg-accent/30'"
-        :title="'首页'"
-        @click="navigate('/')"
-      >
-        <Home class="h-4 w-4" />
-      </button>
       <div v-for="group in visibleGroups" :key="group.label" class="mt-1 shrink-0">
         <!-- 分区占位：折叠态用圆点分隔（紧凑，不撑大空位） -->
         <div class="flex justify-center py-1.5" aria-hidden="true">
@@ -216,7 +203,7 @@
 import { deleteTask } from "@/apis/commonApi";
 import VersionSwitcher from "@/components/VersionSwitcher.vue";
 import { useGuidedTour } from "@/composables/useGuidedTour";
-import { bottomItems, learnGroup, paperGroup } from "@/config/navItems";
+import { bottomItems, paperGroup } from "@/config/navItems";
 import { NAV_ITEM } from "@/config/styles";
 import { useAuthStore } from "@/stores/auth";
 import {
@@ -228,7 +215,6 @@ import { APP_NAME } from "@/types/const";
 import {
   Check,
   Compass,
-  Home,
   Loader2,
   PanelLeftClose,
   Pencil,
@@ -330,25 +316,7 @@ function setCollapsed(v: boolean) {
 
 // ── 导航分组逻辑 ─────────────────────────────────────
 
-const allGroups = [paperGroup, learnGroup];
-
-const visibleGroups = computed(() => allGroups);
-
-// ── 会话逻辑(跨模式汇总,不再随页面切换) ──────────────
-
-const MODES: SessionMode[] = ["chat", "solution", "learning", "practice"];
-const modeBadge: Record<SessionMode, string> = {
-  chat: "对话",
-  solution: "方案",
-  learning: "学习",
-  practice: "练习",
-};
-const modeRoute: Record<SessionMode, string> = {
-  chat: "/chat",
-  solution: "/solution",
-  learning: "/learn",
-  practice: "/practice",
-};
+const visibleGroups = [paperGroup];
 
 interface SessionRow {
   session: ChatSession;
@@ -356,13 +324,8 @@ interface SessionRow {
 }
 
 const sessionList = computed<SessionRow[]>(() => {
-  const all: SessionRow[] = [];
-  for (const m of MODES) {
-    for (const s of chatSession.getSessions(m).value) {
-      all.push({ session: s, mode: m });
-    }
-  }
-  return all
+  return chatSession.getSessions("solution").value
+    .map((session): SessionRow => ({ session, mode: "solution" }))
     .sort(
       (a, b) =>
         new Date(b.session.updatedAt).getTime() -
@@ -378,12 +341,7 @@ function isActiveSession(row: SessionRow): boolean {
 /** 点击: 激活该模式会话;当前不在该模式页面时跳转过去 */
 function switchTo(row: SessionRow) {
   chatSession.switchSession(row.mode, row.session.id);
-  const path = route.path;
-  const onModePage =
-    row.mode === "learning"
-      ? path.startsWith("/learn")
-      : path.startsWith(modeRoute[row.mode]);
-  if (!onModePage) router.push(modeRoute[row.mode]);
+  if (route.path !== "/solution") router.push("/solution");
 }
 
 function removeSession(row: SessionRow) {
@@ -427,20 +385,7 @@ function cancelRename() {
 }
 
 function isNavActive(path: string): boolean {
-  if (path === "/") return route.path === "/";
-  // 精确匹配避免 /learn 匹配到 / 等
-  if (path.startsWith("/learn")) return route.path.startsWith("/learn");
-  if (path.startsWith("/practice")) return route.path.startsWith("/practice");
-  if (path.startsWith("/progress")) return route.path.startsWith("/progress");
-  if (path.startsWith("/knowledge")) return route.path.startsWith("/knowledge");
-  if (path.startsWith("/archive")) return route.path.startsWith("/archive");
-  if (path.startsWith("/apikeys")) return route.path.startsWith("/apikeys");
-  if (path.startsWith("/settings")) return route.path.startsWith("/settings");
-  // 以下路由需要在精确匹配之前做前缀匹配（/chat 不会与 / 冲突）
-  if (path === "/chat") return route.path.startsWith("/chat");
-  if (path === "/teach") return route.path.startsWith("/teach");
-  if (path === "/solution") return route.path.startsWith("/solution");
-  return false;
+  return route.path === path;
 }
 
 function navigate(path: string) {

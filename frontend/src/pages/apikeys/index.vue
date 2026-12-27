@@ -24,7 +24,7 @@
       <div v-else-if="keys.length === 0" class="rounded-lg border border-dashed p-12 text-center">
         <Key class="h-10 w-10 mx-auto text-muted-foreground/50" />
         <p class="mt-4 text-sm text-muted-foreground">还没有 API Key</p>
-        <p class="mt-1 text-xs text-muted-foreground">添加后可以在对话/任务中使用对应模型</p>
+        <p class="mt-1 text-xs text-muted-foreground">添加后可以在方案任务中使用对应模型</p>
       </div>
 
       <div v-else class="grid gap-3 max-w-3xl">
@@ -78,7 +78,7 @@
                 @click="onPurposeChange(p.value)"
               >{{ p.label }}</button>
             </div>
-            <p v-if="form.purpose === 'embedding'" class="mt-1 text-[11px] text-muted-foreground">用于知识库向量检索（语义搜索）。仅对话可不配。</p>
+            <p v-if="form.purpose === 'embedding'" class="mt-1 text-[11px] text-muted-foreground">用于知识库向量检索（语义搜索）。可选。</p>
           </div>
           <div>
             <label class="text-sm font-medium">服务商</label>
@@ -174,7 +174,7 @@ const PROVIDERS = [
   { value: "custom", label: "自定义...", base_url: "", chat_model: "" },
 ];
 const PURPOSES = [
-  { value: "chat" as const, label: "对话" },
+  { value: "chat" as const, label: "方案生成" },
   { value: "embedding" as const, label: "向量（知识库）" },
 ];
 const DEFAULT_EMBEDDING_MODEL = "BAAI/bge-large-zh-v1.5";

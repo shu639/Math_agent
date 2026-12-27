@@ -8,12 +8,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
 from ..config import get_settings
 from .apikeys import apikeys_router
-from .chat_routes import chat_router
 from .export_routes import export_router
 from .files import files_router
 from .knowledge_routes import knowledge_router
-from .learning_routes import learning_router
-from .profile_routes import profile_router
 from .schemas.response import HealthResponse
 from .session_routes import session_router
 from .tasks import tasks_router
@@ -24,13 +21,10 @@ logger = logging.getLogger(__name__)
 api_router = APIRouter()
 api_router.include_router(ws_router)
 api_router.include_router(knowledge_router)
-api_router.include_router(chat_router)
 api_router.include_router(apikeys_router)
 api_router.include_router(tasks_router)
 api_router.include_router(files_router)
 api_router.include_router(export_router)
-api_router.include_router(learning_router)
-api_router.include_router(profile_router)
 api_router.include_router(session_router)
 
 # ── Auth（内联，轻量 OAuth）──

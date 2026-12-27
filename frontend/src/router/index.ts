@@ -16,16 +16,7 @@ const routes: RouteRecordRaw[] = [
     path: "/",
     component: AppLayout,
     children: [
-      {
-        path: "",
-        component: () => import("@/pages/index.vue"),
-        meta: { keepAlive: true },
-      },
-      {
-        path: "chat",
-        component: () => import("@/pages/chat/index.vue"),
-        meta: { keepAlive: true },
-      },
+      { path: "", redirect: "/solution" },
       {
         path: "solution",
         component: () => import("@/pages/solution/index.vue"),
@@ -43,23 +34,7 @@ const routes: RouteRecordRaw[] = [
         path: "settings",
         component: () => import("@/pages/settings/index.vue"),
       },
-      // ── 学习系统 (新增) ──
-      {
-        path: "learn",
-        component: () => import("@/pages/learn/index.vue"),
-      },
-      {
-        path: "learn/:unitId",
-        component: () => import("@/pages/learn/[unitId].vue"),
-      },
-      {
-        path: "practice",
-        component: () => import("@/pages/practice/index.vue"),
-      },
-      {
-        path: "progress",
-        component: () => import("@/pages/progress/index.vue"),
-      },
+      { path: ":pathMatch(.*)*", redirect: "/solution" },
     ],
   },
 ];

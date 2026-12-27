@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 HOST = "127.0.0.1"
-EVENT = r"Local\MathModelAgent.Desktop"
+EVENT = r"Local\MathModelAgent-Paper.Desktop"
 LOG = ROOT / "desktop.log"
 
 
@@ -131,7 +131,7 @@ def run_window(reopen):
     from launcher import DEFAULT_PORT
 
     root = tk.Tk()
-    root.title("MathModelAgent")
+    root.title("MathModelAgent-Paper")
     root.iconbitmap(str(ROOT / "app.ico"))
     root.resizable(False, False)
     panel = ttk.Frame(root, padding=22)
@@ -163,7 +163,7 @@ def run_window(reopen):
             not stopping
             and opened
             and not messagebox.askokcancel(
-                "退出 MathModelAgent",
+                "退出 MathModelAgent-Paper",
                 "正在运行的任务可能中断。确定停止本机服务并退出吗？",
             )
         ):
@@ -232,6 +232,6 @@ if __name__ == "__main__":
     except Exception:
         traceback.print_exc()
         ctypes.windll.user32.MessageBoxW(
-            None, f"启动失败，请检查安装目录及日志。\n{LOG}", "MathModelAgent", 16
+            None, f"启动失败，请检查安装目录及日志。\n{LOG}", "MathModelAgent-Paper", 16
         )
         sys.exit(1)

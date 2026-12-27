@@ -76,13 +76,8 @@ const route = useRoute();
 
 const currentSection = computed(() => {
   const p = route.path;
-  if (p.startsWith("/chat")) return { num: "§2", label: "对话" };
-  if (p.startsWith("/solution")) return { num: "§2", label: "方案" };
-  if (p.startsWith("/learn")) return { num: "§3", label: "学习中心" };
-  if (p.startsWith("/practice")) return { num: "§3", label: "训练场" };
-  if (p.startsWith("/progress")) return { num: "§3", label: "成长档案" };
-  if (p.startsWith("/task")) return { num: "§4", label: "任务" };
-  if (p.startsWith("/knowledge")) return { num: "§4", label: "知识库" };
-  return { num: "§1", label: "首页" };
+  if (p === "/solution") return { num: "§1", label: "论文工作台 · 方案" };
+  if (p === "/knowledge") return { num: "§2", label: "知识库" };
+  return { num: "§3", label: p === "/apikeys" ? "API Keys" : "设置" };
 });
 </script>

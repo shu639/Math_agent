@@ -7,27 +7,27 @@ SetCompressor /SOLID zlib
 
 !include "MUI2.nsh"
 !include "WinVer.nsh"
-!define PRODUCT "MathModelAgent"
-!define UNINSTALL "Software\Microsoft\Windows\CurrentVersion\Uninstall\MathModelAgent"
+!define PRODUCT "MathModelAgent-Paper"
+!define UNINSTALL "Software\Microsoft\Windows\CurrentVersion\Uninstall\MathModelAgent-Paper"
 !define MUI_ICON "app.ico"
 !define MUI_UNICON "app.ico"
 
 Name "${PRODUCT}"
 OutFile "${OUTPUT}"
-InstallDir "$LOCALAPPDATA\MathModelAgent"
+InstallDir "$LOCALAPPDATA\MathModelAgent-Paper"
 InstallDirRegKey HKCU "${UNINSTALL}" "InstallLocation"
 ShowInstDetails nevershow
 
-!define MUI_WELCOMEPAGE_TITLE "安装 MathModelAgent"
+!define MUI_WELCOMEPAGE_TITLE "安装 MathModelAgent-Paper"
 !define MUI_WELCOMEPAGE_TEXT "数学建模智能体将在这台电脑上运行。安装后，双击桌面图标即可用默认浏览器打开。$\r$\n$\r$\n无需管理员权限。请预留 2 GB 空间。使用 AI 功能需要联网并配置自己的 API Key。$\r$\n$\r$\n建模代码在本机执行，请仅运行可信内容。"
 !insertmacro MUI_PAGE_WELCOME
-!define MUI_DIRECTORYPAGE_TEXT_TOP "点击“浏览”选择安装位置，也可以直接输入路径，例如 D:\MathModelAgent。请选择有写入权限的专用文件夹。程序和本机数据将保存在这里。"
+!define MUI_DIRECTORYPAGE_TEXT_TOP "点击“浏览”选择安装位置，也可以直接输入路径，例如 D:\MathModelAgent-Paper。请选择有写入权限的专用文件夹。程序和本机数据将保存在这里。"
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE CheckInstallDir
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_RUN
 !define MUI_FINISHPAGE_RUN_FUNCTION "LaunchApp"
-!define MUI_FINISHPAGE_RUN_TEXT "启动 MathModelAgent"
+!define MUI_FINISHPAGE_RUN_TEXT "启动 MathModelAgent-Paper"
 !insertmacro MUI_PAGE_FINISH
 !define MUI_UNCONFIRMPAGE_TEXT_TOP "将移除应用和快捷方式。此电脑上的 API Key、对话、配置和知识库将保留在 $INSTDIR\backend。"
 !insertmacro MUI_UNPAGE_CONFIRM
@@ -35,10 +35,10 @@ ShowInstDetails nevershow
 !insertmacro MUI_LANGUAGE "SimpChinese"
 
 !macro CheckRunning
-  System::Call 'kernel32::OpenEventW(i 0x100000, i 0, w "Local\MathModelAgent.Desktop") p.r0'
+  System::Call 'kernel32::OpenEventW(i 0x100000, i 0, w "Local\MathModelAgent-Paper.Desktop") p.r0'
   ${If} $0 != 0
     System::Call 'kernel32::CloseHandle(p r0)'
-    MessageBox MB_OK|MB_ICONEXCLAMATION "请先在 MathModelAgent 窗口中点击“停止并退出”，再重试。" /SD IDOK
+    MessageBox MB_OK|MB_ICONEXCLAMATION "请先在 MathModelAgent-Paper 窗口中点击“停止并退出”，再重试。" /SD IDOK
     Abort
   ${EndIf}
 !macroend
@@ -78,7 +78,7 @@ Function CheckInstallDir
         ${OrIf} ${FileExists} "$INSTDIR\backend\sandbox_wrapper.py"
         ${OrIf} ${FileExists} "$INSTDIR\backend\.env.example"
           FindClose $0
-          MessageBox MB_OK|MB_ICONEXCLAMATION "该目录已有其他文件，请选择一个空文件夹或新建 MathModelAgent 文件夹。" /SD IDOK
+          MessageBox MB_OK|MB_ICONEXCLAMATION "该目录已有其他文件，请选择一个空文件夹或新建 MathModelAgent-Paper 文件夹。" /SD IDOK
           Abort
         ${EndIf}
       ${EndIf}
@@ -98,7 +98,7 @@ Function CheckInstallDir
 FunctionEnd
 
 Function LaunchApp
-  ExecShell "open" "$DESKTOP\MathModelAgent.lnk"
+  ExecShell "open" "$DESKTOP\MathModelAgent-Paper.lnk"
 FunctionEnd
 
 Section "安装"
@@ -124,8 +124,8 @@ Section "安装"
 
   SetOutPath "$INSTDIR"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
-  CreateShortcut "$DESKTOP\MathModelAgent.lnk" "$INSTDIR\python\pythonw.exe" '-I -X utf8 "$INSTDIR\desktop.py"' "$INSTDIR\app.ico"
-  CreateShortcut "$SMPROGRAMS\MathModelAgent.lnk" "$INSTDIR\python\pythonw.exe" '-I -X utf8 "$INSTDIR\desktop.py"' "$INSTDIR\app.ico"
+  CreateShortcut "$DESKTOP\MathModelAgent-Paper.lnk" "$INSTDIR\python\pythonw.exe" '-I -X utf8 "$INSTDIR\desktop.py"' "$INSTDIR\app.ico"
+  CreateShortcut "$SMPROGRAMS\MathModelAgent-Paper.lnk" "$INSTDIR\python\pythonw.exe" '-I -X utf8 "$INSTDIR\desktop.py"' "$INSTDIR\app.ico"
   WriteRegStr HKCU "${UNINSTALL}" "DisplayName" "${PRODUCT}"
   WriteRegStr HKCU "${UNINSTALL}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${UNINSTALL}" "DisplayIcon" "$INSTDIR\app.ico"
@@ -140,11 +140,11 @@ Section "Uninstall"
   ReadRegStr $0 HKCU "${UNINSTALL}" "InstallLocation"
   ${If} $0 != $INSTDIR
   ${OrIfNot} ${FileExists} "$INSTDIR\desktop.py"
-    MessageBox MB_OK|MB_ICONSTOP "安装位置与记录不符，请从 Windows 设置中卸载 MathModelAgent。" /SD IDOK
+    MessageBox MB_OK|MB_ICONSTOP "安装位置与记录不符，请从 Windows 设置中卸载 MathModelAgent-Paper。" /SD IDOK
     Abort
   ${EndIf}
-  Delete "$DESKTOP\MathModelAgent.lnk"
-  Delete "$SMPROGRAMS\MathModelAgent.lnk"
+  Delete "$DESKTOP\MathModelAgent-Paper.lnk"
+  Delete "$SMPROGRAMS\MathModelAgent-Paper.lnk"
   DeleteRegKey HKCU "${UNINSTALL}"
   RMDir /r "$INSTDIR\python"
   RMDir /r "$INSTDIR\web"

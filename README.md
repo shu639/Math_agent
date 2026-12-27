@@ -12,6 +12,16 @@
 
 **无需 API Key** 即可阅读 [61 个学习单元](./backend/app/learning/unit_content.py)、练习 [183 道选择题](./backend/app/learning/quiz_data/)、检索 [157 条建模资料](./backend/knowledge_base/)。AI 答疑与方案生成需要配置模型。
 
+## 选择版本
+
+**完整版**适合从学习建模方法、训练到参赛解题的全过程。需要学习中心、练习、成长档案或独立对话时，请使用当前主分支。
+
+**论文版**适合已有题目和数据、想直接建模并导出论文的团队。仅保留论文工作台（方案模式）与知识库，不含学习中心或独立对话。可与完整版分开安装。
+
+[下载论文版 Windows x64 安装包](https://github.com/zhang66633/Math_agent/releases/download/paper-v1.0.0/MathModelAgent-Paper-Setup-1.0.0-x64.exe) · [发布说明与 SHA-256](https://github.com/zhang66633/Math_agent/releases/tag/paper-v1.0.0)
+
+安装包未签名，请先核对来源与校验值。双击安装后，从桌面打开 **MathModelAgent-Paper**，浏览器会自动进入论文工作台。无需另装 Python 或 Node.js。内置知识库可直接浏览和关键词检索。生成方案前，请在侧栏 **API Keys** 配置模型和密钥，再输入题目并上传附件。向量检索需另配向量模型。建模代码在本机运行，请仅使用可信材料。
+
 ## 方案模式
 
 **每辆摆渡车限乘 20 人，A 站有 30 人，B 站有 40 人。怎样安排车辆和路线最省钱？**

@@ -2,7 +2,7 @@
 <template>
   <div class="h-full overflow-y-auto overflow-x-hidden bg-grid-paper">
     <div class="mx-auto max-w-4xl px-6 sm:px-10 py-12 sm:py-16 overflow-x-hidden">
-      <p class="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground mb-4">§4 &nbsp; 知识库</p>
+      <p class="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground mb-4">§2 &nbsp; 知识库</p>
       <h1 class="font-display text-3xl sm:text-4xl font-medium tracking-tight">方法卡片、真题与模板</h1>
       <p class="mt-2 text-sm text-muted-foreground">检索已有知识,管理条目,或从原始文本导入新内容。</p>
 

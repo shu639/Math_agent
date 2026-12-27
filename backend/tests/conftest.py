@@ -38,3 +38,17 @@ def _isolate_profile_store(tmp_path):
     set_profile_store(ProfileStore(db_path=tmp_path / "test_profile.db"))
     yield
     set_profile_store(None)
+
+
+@pytest.fixture
+def legacy_app():
+    """单独测试存量学习模块，不向论文版应用注册这些路由。"""
+    from fastapi import FastAPI
+
+    from app.api.learning_routes import learning_router
+    from app.api.profile_routes import profile_router
+
+    api = FastAPI()
+    api.include_router(learning_router, prefix="/api")
+    api.include_router(profile_router, prefix="/api")
+    return api

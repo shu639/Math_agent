@@ -15,7 +15,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app.main import app  # noqa: E402
 from app.services.profile_store import ProfileStore, get_profile_store  # noqa: E402
 
 # 直接构造 store 用的别名（测试里显式传 db_path，不走单例）
@@ -35,11 +34,11 @@ def _reset(user_id: str = OWNER) -> None:
     get_profile_store().delete(user_id)
 
 
-def test_role_only_call_sets_roles():
+def test_role_only_call_sets_roles(legacy_app):
     """只传 role：roles 写进去，goal 保持默认（首次创建）。"""
     _reset()
     try:
-        with TestClient(app) as c:
+        with TestClient(legacy_app) as c:
             r = c.post("/api/profile/diagnose", json={"role": "writer"}, headers=_auth())
             assert r.status_code == 200, r.text
             p = r.json()["profile"]
@@ -50,11 +49,11 @@ def test_role_only_call_sets_roles():
         _reset()
 
 
-def test_role_only_call_preserves_existing_goal():
+def test_role_only_call_preserves_existing_goal(legacy_app):
     """关键护栏：先做一次完整诊断（带目标），再只切角色——目标不许被冲掉。"""
     _reset()
     try:
-        with TestClient(app) as c:
+        with TestClient(legacy_app) as c:
             r1 = c.post(
                 "/api/profile/diagnose",
                 json={"role": "modeler", "goal": "美赛", "weekly_hours": 25},
@@ -74,11 +73,11 @@ def test_role_only_call_preserves_existing_goal():
         _reset()
 
 
-def test_partial_goal_fields_merge_independently():
+def test_partial_goal_fields_merge_independently(legacy_app):
     """只给 goal 不给 weekly_hours（或反之）时，另一个字段保留现值。"""
     _reset()
     try:
-        with TestClient(app) as c:
+        with TestClient(legacy_app) as c:
             c.post(
                 "/api/profile/diagnose",
                 json={"role": "modeler", "goal": "研赛", "weekly_hours": 30},
@@ -94,10 +93,10 @@ def test_partial_goal_fields_merge_independently():
         _reset()
 
 
-def test_self_assessment_still_applied():
+def test_self_assessment_still_applied(legacy_app):
     _reset()
     try:
-        with TestClient(app) as c:
+        with TestClient(legacy_app) as c:
             r = c.post(
                 "/api/profile/diagnose",
                 json={
@@ -117,11 +116,11 @@ def test_self_assessment_still_applied():
         _reset()
 
 
-def test_profile_read_back_reflects_role():
+def test_profile_read_back_reflects_role(legacy_app):
     """GET /profile 能读回角色——这正是首页「继续学习」卡的判据。"""
     _reset()
     try:
-        with TestClient(app) as c:
+        with TestClient(legacy_app) as c:
             c.post("/api/profile/diagnose", json={"role": "writer"}, headers=_auth())
             r = c.get("/api/profile", headers=_auth())
             p = r.json()["profile"]
@@ -132,7 +131,7 @@ def test_profile_read_back_reflects_role():
         _reset()
 
 
-def test_profiles_isolated_per_user():
+def test_profiles_isolated_per_user(legacy_app):
     """不同登录用户的画像不互通（P0-2 修复的延续）。"""
     from app.auth import create_jwt
     from app.auth.schemas import GitHubUser
@@ -140,7 +139,7 @@ def test_profiles_isolated_per_user():
     a = {"Authorization": f"Bearer {create_jwt(GitHubUser(id=21, login='diag_a', name='a'))}"}
     b = {"Authorization": f"Bearer {create_jwt(GitHubUser(id=22, login='diag_b', name='b'))}"}
     try:
-        with TestClient(app) as c:
+        with TestClient(legacy_app) as c:
             c.post("/api/profile/diagnose", json={"role": "writer"}, headers=a)
             c.post("/api/profile/diagnose", json={"role": "modeler"}, headers=b)
             ra = c.get("/api/profile", headers=a).json()["profile"]
@@ -155,11 +154,11 @@ def test_profiles_isolated_per_user():
 # ── 持久化（重启不丢） ────────────────────────────────────
 
 
-def test_diagnose_persists_to_store():
+def test_diagnose_persists_to_store(legacy_app):
     """走 HTTP 写一次，store 里必须能直接读到——证明落了库而不是只在内存。"""
     _reset()
     try:
-        with TestClient(app) as c:
+        with TestClient(legacy_app) as c:
             c.post("/api/profile/diagnose", json={"role": "writer"}, headers=_auth())
             stored = get_profile_store().get(OWNER)
             assert stored is not None, "diagnose 没有落库"

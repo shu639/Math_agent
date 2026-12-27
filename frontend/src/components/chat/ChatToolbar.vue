@@ -4,7 +4,7 @@
       class="min-w-0 truncate text-sm font-medium"
       :class="title ? 'text-foreground' : 'text-muted-foreground'"
     >
-      {{ title || "新对话" }}
+      {{ title || "新方案" }}
     </span>
     <div class="flex shrink-0 items-center gap-1">
       <button
@@ -17,7 +17,7 @@
       </button>
       <button
         class="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-        title="新建对话"
+        title="新建方案"
         @click="$emit('new-session')"
       >
         <Plus class="h-4 w-4" />

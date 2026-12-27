@@ -640,16 +640,9 @@ export const useChatSessionStore = defineStore(
       }
     }
 
-    // store 首次创建时后台同步四个模式(浏览器环境)
+    // 论文版仅同步方案，不把其他版本的本地会话写入本服务。
     if (typeof window !== "undefined") {
-      for (const m of [
-        "chat",
-        "solution",
-        "learning",
-        "practice",
-      ] as SessionMode[]) {
-        void syncModeFromServer(m);
-      }
+      void syncModeFromServer("solution");
     }
 
     return {

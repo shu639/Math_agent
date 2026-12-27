@@ -120,7 +120,7 @@
             class="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
             <ArrowLeft class="h-4 w-4" />
-            返回首页
+            返回论文工作台
           </router-link>
         </div>
       </div>

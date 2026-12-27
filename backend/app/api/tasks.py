@@ -202,7 +202,7 @@ async def create_task(
     if not active_key:
         raise HTTPException(
             status_code=400,
-            detail="请先在首页配置你的 API Key，然后再提交任务。",
+            detail="请先在侧栏「API Keys」中配置你的 API Key，然后再提交任务。",
         )
 
     session_mgr = get_session_manager()

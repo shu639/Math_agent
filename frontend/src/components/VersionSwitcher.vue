@@ -32,7 +32,7 @@ import {
 import { ChevronDown } from "lucide-vue-next";
 import { ref } from "vue";
 
-const versions = ["MathModelAgent v0.2", "默认工作区"];
+const versions = ["论文版 v1.0.0", "默认工作区"];
 
 const selected = ref(versions[0]);
 

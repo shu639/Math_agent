@@ -4,6 +4,7 @@ import json
 import socket
 import subprocess
 import sys
+import httpx
 import tkinter as tk
 import webbrowser
 from contextlib import redirect_stderr, redirect_stdout
@@ -20,7 +21,7 @@ def main():
     sys.path.insert(0, str(root))
     import desktop
 
-    assert not (root / "backend/.env").exists(), "只在全新安装、无个人数据的测试机运行"
+    assert (root / "backend/.env").exists() == ("--restart" in sys.argv), "只在全新安装、无个人数据的测试机运行"
     calls = []
     errors = []
     window = tk.Tk()
@@ -35,6 +36,13 @@ def main():
             methods = json.loads(conn.getresponse().read())
             conn.close()
             assert isinstance(methods, list) and methods[0]["name"]
+            with httpx.Client(base_url=url, trust_env=False, timeout=30) as client:
+                assert client.get("/api/health").json()["status"] == "ok"
+                for path in ("/", "/solution", "/knowledge", "/apikeys"):
+                    assert 'id="app"' in client.get(path).raise_for_status().text
+                data = b"x,y\n1,3\n2,5\n3,7\n"
+                result = client.post("/api/files/upload", files={"file": ("linear.csv", data)})
+                assert client.get(result.raise_for_status().json()["url"]).content == data
             # 另一个 pythonw 启动器应通知现有实例并立即退出。
             subprocess.run(
                 [root / "python/pythonw.exe", "-I", "-X", "utf8", root / "desktop.py"],

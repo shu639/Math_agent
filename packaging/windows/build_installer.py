@@ -12,7 +12,7 @@ SRC = Path(__file__).resolve().parent
 ROOT = SRC.parents[1]
 OUT = ROOT / "dist-portable"
 PROJECT = ROOT / "backend/pyproject.toml"
-VERSION = "0.1.1"  # Windows 安装包独立发布，后端版本保持不变。
+VERSION = "1.0.0"  # Windows 安装包独立发布，后端版本保持不变。
 
 
 def stage_runtime(stage: Path):
@@ -113,7 +113,7 @@ def stage_app(stage: Path):
 
 
 def build():
-    output = OUT / f"MathModelAgent-Setup-{VERSION}-x64.exe"
+    output = OUT / f"MathModelAgent-Paper-Setup-{VERSION}-x64.exe"
     OUT.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as temp:
         stage = Path(temp)

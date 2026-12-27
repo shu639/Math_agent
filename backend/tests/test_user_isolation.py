@@ -159,9 +159,9 @@ def test_websocket_rejected_for_non_owner():
 # ── P0-2 学习数据隔离 ────────────────────────────────
 
 
-def test_learning_user_id_cannot_be_forged():
+def test_learning_user_id_cannot_be_forged(legacy_app):
     """把 user_id 写在 body 里应被忽略，不得写入他人账号。"""
-    with TestClient(app) as c:
+    with TestClient(legacy_app) as c:
         # 未登录 → 落 guest 桶；伪造 user_id=audit_owner_b 应无效
         r = c.post(
             "/api/learning/units/writer_struct_01/complete",
@@ -188,16 +188,16 @@ def test_learning_user_id_cannot_be_forged():
             conn.commit()
 
 
-def test_quiz_mistakes_user_id_query_ignored():
+def test_quiz_mistakes_user_id_query_ignored(legacy_app):
     """query 里的 user_id 不得再决定读哪个桶（与不带该参数的结果必须一致）。"""
-    with TestClient(app) as c:
+    with TestClient(legacy_app) as c:
         base = c.get("/api/learning/quiz/mistakes").json()
         forged = c.get(f"/api/learning/quiz/mistakes?user_id={OWNER_B}").json()
         assert forged == base, "user_id 参数仍在生效——IDOR 未修净"
 
 
-def test_profile_scoped_by_login():
-    with TestClient(app) as c:
+def test_profile_scoped_by_login(legacy_app):
+    with TestClient(legacy_app) as c:
         ra = c.post("/api/profile/diagnose", json={"role": "modeler"}, headers=_auth(OWNER_A))
         rb = c.post("/api/profile/diagnose", json={"role": "writer"}, headers=_auth(OWNER_B))
         assert ra.status_code == rb.status_code == 200

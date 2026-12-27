@@ -12,7 +12,37 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # 首次发布只搬运已经通过 Windows 验证的同一份二进制，不重新构建。
+  attach-paper-v1:
+    if: github.repository == 'shu639/Math_agent' && github.event.before == '35e9da1d64c2d876b187259830540fe3fe6f59b8'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-installer
+          run-id: 52035879060
+          github-token: ${{ github.token }}
+      - name: Verify the accepted build and attach to the empty draft
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          TARGET: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/runs/52035879060" |
+            jq -e --arg sha "$TARGET" '.conclusion == "success" and .head_sha == $sha'
+          gh api "repos/$GH_REPO/releases/499045777" |
+            jq -e --arg sha "$TARGET" '.draft and .tag_name == "paper-v1.0.0" and .target_commitish == $sha and (.assets | length == 0)'
+          file=MathModelAgent-Paper-Setup-1.0.0-x64.exe
+          echo "50866bdc8f3bb6592a10cc6b182825fb6f0c7235ed98c33018c5a87ec60dfb3a  $file" | cmp - "$file.sha256"
+          sha256sum -c "$file.sha256"
+          gh release upload paper-v1.0.0 "$file" "$file.sha256"
+
   build:
+    if: github.event.before != '35e9da1d64c2d876b187259830540fe3fe6f59b8'
     runs-on: ubuntu-latest
     container: debian:trixie
     timeout-minutes: 25
